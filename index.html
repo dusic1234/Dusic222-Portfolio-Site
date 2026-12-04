@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Dusic222 Portfolio</title>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+html{scroll-behavior:smooth}
+body{margin:0;background:#355872;color:#355872;font-family:'Noto Sans KR',system-ui,sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid #7AAACE;outline-offset:3px}
+.nav-link{transition:color .2s}
+.nav-link:hover{color:#9CD5FF}
+.btn-light{transition:background .2s}
+.btn-light:hover{background:#9CD5FF}
+.btn-outline{transition:background .2s,color .2s}
+.btn-outline:hover{background:#F7F8F0;color:#355872}
+.chip{font-family:'Noto Sans KR',system-ui,sans-serif;font-size:15px;font-weight:500;min-height:44px;padding:0 22px;border-radius:999px;border:1.5px solid #355872;background:transparent;color:#355872;cursor:pointer;transition:background .2s,color .2s}
+.chip:hover{background:#9CD5FF}
+.chip[aria-pressed="true"]{background:#355872;color:#F7F8F0}
+.work-card{display:block;width:100%;text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+.work-card .thumb{transition:transform .3s cubic-bezier(.16,1,.3,1);transform:perspective(900px) translateY(0) rotateX(0deg)}
+.work-card:hover .thumb{transform:perspective(900px) translateY(-6px) rotateX(5deg)}
+.work-card[aria-pressed="true"] .thumb{outline:3px solid #355872;outline-offset:4px}
+@media (max-width:960px){.work-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important}}
+@media (max-width:620px){.work-grid{grid-template-columns:repeat(1,minmax(0,1fr)) !important}}
+
+/* ---------- 패턴 배경 레이어 (모양은 기존 그리드 그대로) ---------- */
+.grid-layer{position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(156,213,255,0.13) 1px, transparent 1px),linear-gradient(90deg, rgba(156,213,255,0.13) 1px, transparent 1px);background-size:56px 56px;transform-origin:50% 100%;will-change:transform}
+
+/* ---------- 첫 화면 등장 애니메이션 ---------- */
+@keyframes mask-up{from{transform:translateY(108%) skewY(5deg)}to{transform:translateY(0) skewY(0deg)}}
+@keyframes fade-up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes line-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes scene-in{from{opacity:0;transform:translateY(56px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes arrow-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+.mask{display:block;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
+.mask-in{display:block;animation:mask-up 1.1s cubic-bezier(.16,1,.3,1) both}
+.a-fade{animation:fade-up .9s cubic-bezier(.16,1,.3,1) both}
+.a-grow{transform-origin:left center;animation:line-grow .9s cubic-bezier(.16,1,.3,1) both}
+.bob{display:block;line-height:0;animation:arrow-bob 2.2s ease-in-out infinite}
+
+/* ---------- 오른쪽 3D 부유 오브젝트 ---------- */
+.scene3d{position:relative;perspective:1100px;perspective-origin:50% 40%;animation:scene-in 1.3s .35s cubic-bezier(.16,1,.3,1) both}
+.scene-scroll{transform-style:preserve-3d;will-change:transform}
+.scene-float{position:relative;width:100%;aspect-ratio:560 / 440;transform-style:preserve-3d;transform:translate3d(0,0,0) rotateX(9deg) rotateY(-16deg) rotateZ(0deg);animation:float3d 11s ease-in-out infinite;will-change:transform}
+.scene-shadow{position:absolute;left:12%;right:12%;bottom:-7%;height:9%;border-radius:50%;background:radial-gradient(ellipse at center, rgba(10,22,34,0.55) 0%, rgba(10,22,34,0) 70%);animation:shadow-pulse 11s ease-in-out infinite}
+.layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.layer svg{display:block;width:100%;height:100%;overflow:visible}
+.l-back2{transform:translateZ(-44px)}
+.l-back1{transform:translateZ(-22px)}
+.l-front{transform:translateZ(0px)}
+.l-lanes{transform:translateZ(10px)}
+.l-scene{transform:translateZ(18px)}
+.l-hud{transform:translateZ(40px)}
+.l-clips1{transform:translateZ(30px);animation:bob-a 7s ease-in-out infinite;filter:drop-shadow(0 10px 10px rgba(10,22,34,0.35))}
+.l-clips2{transform:translateZ(54px);animation:bob-b 8.5s ease-in-out infinite;filter:drop-shadow(0 14px 12px rgba(10,22,34,0.4))}
+.l-badge{transform:translateZ(70px);animation:bob-c 6s ease-in-out infinite;filter:drop-shadow(0 16px 14px rgba(10,22,34,0.4))}
+.l-play{transform:translateZ(96px);animation:bob-d 5.5s ease-in-out infinite;filter:drop-shadow(0 0 8px rgba(156,213,255,0.6))}
+@keyframes float3d{
+  0%,100%{transform:translate3d(0,0,0) rotateX(9deg) rotateY(-16deg) rotateZ(0deg)}
+  30%{transform:translate3d(0,-16px,24px) rotateX(5deg) rotateY(-3deg) rotateZ(.8deg)}
+  55%{transform:translate3d(0,-6px,0) rotateX(10deg) rotateY(14deg) rotateZ(0deg)}
+  80%{transform:translate3d(0,-18px,18px) rotateX(4deg) rotateY(3deg) rotateZ(-.8deg)}
+}
+@keyframes shadow-pulse{
+  0%,100%{transform:scale(.92);opacity:.85}
+  30%{transform:scale(.78);opacity:.6}
+  55%{transform:scale(.86);opacity:.72}
+  80%{transform:scale(.76);opacity:.55}
+}
+@keyframes bob-a{0%,100%{transform:translate3d(0,0,30px)}50%{transform:translate3d(0,-7px,44px)}}
+@keyframes bob-b{0%,100%{transform:translate3d(0,0,54px)}50%{transform:translate3d(0,-9px,70px)}}
+@keyframes bob-c{0%,100%{transform:translate3d(0,0,70px)}50%{transform:translate3d(0,-10px,88px)}}
+@keyframes bob-d{0%,100%{transform:translate3d(0,0,96px)}50%{transform:translate3d(0,-6px,112px)}}
+
+/* ---------- 스크롤 3D 효과 ---------- */
+@keyframes copy-out{from{opacity:1;transform:perspective(1000px) translate3d(0,0,0) rotateX(0deg)}to{opacity:0;transform:perspective(1000px) translate3d(0,-60px,-240px) rotateX(16deg)}}
+@keyframes scene-out{from{transform:translate3d(0,0,0) rotateX(0deg) rotateY(0deg)}to{transform:translate3d(0,-40px,-140px) rotateX(12deg) rotateY(-26deg)}}
+@keyframes floor-out{from{transform:perspective(900px) translateY(0%) rotateX(0deg) scale(1)}to{transform:perspective(900px) translateY(-8%) rotateX(34deg) scale(1)}}
+@keyframes floor-in{from{transform:perspective(900px) translateY(12%) rotateX(38deg) scale(1.1)}to{transform:perspective(900px) translateY(0%) rotateX(0deg) scale(1)}}
+@keyframes rise3d{from{opacity:0;transform:perspective(1000px) translate3d(0,56px,-80px) rotateX(20deg)}to{opacity:1;transform:perspective(1000px) translate3d(0,0,0) rotateX(0deg)}}
+@supports (animation-timeline: view()){
+  .hero-copy{will-change:transform,opacity;animation:copy-out linear both;animation-timeline:scroll(root);animation-range:0px 620px}
+  .scene-scroll{animation:scene-out linear both;animation-timeline:scroll(root);animation-range:0px 700px}
+  .hero .grid-layer{animation:floor-out linear both;animation-timeline:scroll(root);animation-range:0px 760px}
+  .contact .grid-layer{animation:floor-in linear both;animation-timeline:view();animation-range:entry 0% entry 100%}
+  .rise3d{animation:rise3d linear both;animation-timeline:view();animation-range:entry 0% entry 75%}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important;scroll-behavior:auto !important}
+}
+</style>
+</helmet>
+
+<div style="display:block">
+
+  <!-- ===== HERO ===== -->
+  <header id="top" class="hero" style="position:relative; isolation:isolate; overflow:hidden; min-height:760px; display:flex; flex-direction:column; background-color:#355872; color:#F7F8F0">
+    <div class="grid-layer" aria-hidden="true"></div>
+
+    <nav aria-label="주 메뉴" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 32px; width:100%; max-width:1280px; margin:0 auto; box-sizing:border-box; padding:20px clamp(20px,4vw,48px)">
+      <a href="#top" style="display:inline-flex; align-items:center; min-height:44px; font-family:'Space Grotesk','Noto Sans KR',sans-serif; font-weight:700; font-size:22px; letter-spacing:-0.01em; color:#F7F8F0">Dusic222</a>
+      <div style="display:flex; flex-wrap:wrap; gap:0 36px; font-family:'Space Grotesk',sans-serif; font-size:14px; font-weight:500; letter-spacing:0.16em">
+        <a class="nav-link" href="#work" style="display:inline-flex; align-items:center; min-height:44px; color:#F7F8F0">WORK</a>
+        <a class="nav-link" href="#about" style="display:inline-flex; align-items:center; min-height:44px; color:#F7F8F0">ABOUT</a>
+        <a class="nav-link" href="#contact" style="display:inline-flex; align-items:center; min-height:44px; color:#F7F8F0">CONTACT</a>
+      </div>
+    </nav>
+
+    <div style="flex:1; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:48px; width:100%; max-width:1280px; margin:0 auto; box-sizing:border-box; padding:32px clamp(20px,4vw,48px) 56px">
+      <div class="hero-copy" style="flex:1 1 440px; min-width:0">
+        <p style="margin:0 0 28px; display:flex; align-items:center; gap:14px; font-family:'Space Grotesk',sans-serif; font-size:14px; font-weight:500; letter-spacing:0.22em; color:#9CD5FF">
+          <span class="a-grow" style="display:block; width:40px; height:1px; background:#9CD5FF; animation-delay:.05s"></span>
+          <span class="a-fade" style="animation-delay:.15s">VIDEO EDITOR</span>
+        </p>
+        <h1 style="margin:0; font-family:'Space Grotesk','Noto Sans KR',sans-serif; font-weight:700; font-size:clamp(44px, 6.6vw, 104px); line-height:1; letter-spacing:-0.03em">
+          <span class="mask"><span class="mask-in" style="color:#F7F8F0; animation-delay:.2s">Dusic222</span></span>
+          <span class="mask"><span class="mask-in" style="color:#9CD5FF; animation-delay:.38s">PORTFOLIO</span></span>
+        </h1>
+        <p style="margin:36px 0 0; max-width:620px; font-size:18px; line-height:1.85; color:#F7F8F0">
+          <span class="a-fade" style="display:block; animation-delay:.85s">프리랜서 영상 제작과 편집을 전문으로 하는 두직이 (두상철) 입니다.</span>
+          <span class="a-fade" style="display:block; animation-delay:1.02s">다양한 분야의, 감각적인 영상 편집으로 독창적인 영상을 만듭니다.</span>
+        </p>
+      </div>
+
+      <div class="scene3d" aria-hidden="true" style="flex:1 1 440px; min-width:0; max-width:560px">
+        <div class="scene-shadow"></div>
+        <div class="scene-scroll">
+          <div class="scene-float">
+
+            <div class="layer l-back2">
+              <svg viewBox="0 0 560 440"><rect x="1" y="1" width="558" height="298" rx="18" fill="none" stroke="#9CD5FF" stroke-opacity="0.25" stroke-width="2"></rect></svg>
+            </div>
+            <div class="layer l-back1">
+              <svg viewBox="0 0 560 440"><rect x="1" y="1" width="558" height="298" rx="18" fill="#F7F8F0" fill-opacity="0.04" stroke="#9CD5FF" stroke-opacity="0.45" stroke-width="2"></rect></svg>
+            </div>
+            <div class="layer l-front">
+              <svg viewBox="0 0 560 440"><rect x="1" y="1" width="558" height="298" rx="18" fill="#F7F8F0" fill-opacity="0.08" stroke="#9CD5FF" stroke-opacity="0.75" stroke-width="2"></rect></svg>
+            </div>
+
+            <div class="layer l-scene">
+              <svg viewBox="0 0 560 440">
+                <defs>
+                  <clipPath id="pv"><rect x="1" y="1" width="558" height="298" rx="18"></rect></clipPath>
+                </defs>
+                <g clip-path="url(#pv)">
+                  <circle cx="410" cy="96" r="36" fill="#F7F8F0"></circle>
+                  <polygon points="0,300 0,230 110,170 220,250 340,150 460,240 560,190 560,300" fill="#7AAACE" fill-opacity="0.6"></polygon>
+                  <polygon points="0,300 0,262 100,236 210,284 310,238 430,288 560,252 560,300" fill="#9CD5FF" fill-opacity="0.55"></polygon>
+                </g>
+              </svg>
+            </div>
+
+            <div class="layer l-hud">
+              <svg viewBox="0 0 560 440">
+                <g fill="none" stroke="#F7F8F0" stroke-opacity="0.7" stroke-width="2" stroke-linecap="round">
+                  <path d="M22 52 V30 Q22 22 30 22 H52"></path>
+                  <path d="M538 52 V30 Q538 22 530 22 H508"></path>
+                  <path d="M22 248 V270 Q22 278 30 278 H52"></path>
+                  <path d="M538 248 V270 Q538 278 530 278 H508"></path>
+                </g>
+                <circle cx="46" cy="48" r="5" fill="#9CD5FF"></circle>
+                <text x="60" y="53" font-family="monospace" font-size="13" letter-spacing="2" fill="#F7F8F0">REC</text>
+                <text x="512" y="53" text-anchor="end" font-family="monospace" font-size="13" letter-spacing="1" fill="#F7F8F0">00:01:24:12</text>
+              </svg>
+            </div>
+
+            <div class="layer l-lanes">
+              <svg viewBox="0 0 560 440">
+                <path d="M0 332 H560" stroke="#F7F8F0" stroke-opacity="0.55" stroke-width="8" stroke-dasharray="1.5 14.5"></path>
+                <rect x="0" y="344" width="560" height="34" rx="8" fill="#F7F8F0" fill-opacity="0.05"></rect>
+                <rect x="0" y="374" width="560" height="34" rx="8" fill="#F7F8F0" fill-opacity="0.05"></rect>
+                <rect x="0" y="408" width="560" height="32" rx="8" fill="#F7F8F0" fill-opacity="0.05"></rect>
+                <g stroke="#9CD5FF" stroke-opacity="0.85">
+                  <path d="M0 424 H560" stroke-width="6" stroke-dasharray="3 5"></path>
+                  <path d="M0 424 H560" stroke-width="12" stroke-dasharray="3 13" stroke-dashoffset="-6"></path>
+                  <path d="M0 424 H560" stroke-width="18" stroke-dasharray="3 29" stroke-dashoffset="-14"></path>
+                </g>
+              </svg>
+            </div>
+
+            <div class="layer l-clips1">
+              <svg viewBox="0 0 560 440">
+                <rect x="0" y="350" width="140" height="22" rx="6" fill="#9CD5FF"></rect>
+                <rect x="148" y="350" width="96" height="22" rx="6" fill="#7AAACE"></rect>
+                <rect x="252" y="350" width="170" height="22" rx="6" fill="#F7F8F0"></rect>
+                <rect x="430" y="350" width="130" height="22" rx="6" fill="#9CD5FF"></rect>
+              </svg>
+            </div>
+            <div class="layer l-clips2">
+              <svg viewBox="0 0 560 440">
+                <rect x="40" y="380" width="88" height="22" rx="6" fill="#7AAACE"></rect>
+                <rect x="136" y="380" width="150" height="22" rx="6" fill="#9CD5FF"></rect>
+                <rect x="294" y="380" width="84" height="22" rx="6" fill="#F7F8F0"></rect>
+                <rect x="386" y="380" width="120" height="22" rx="6" fill="#7AAACE"></rect>
+              </svg>
+            </div>
+
+            <div class="layer l-badge">
+              <svg viewBox="0 0 560 440">
+                <circle cx="280" cy="150" r="42" fill="none" stroke="#F7F8F0" stroke-opacity="0.4" stroke-width="2"></circle>
+                <circle cx="280" cy="150" r="30" fill="#F7F8F0"></circle>
+                <path d="M271 134 L297 150 L271 166 Z" fill="#355872"></path>
+              </svg>
+            </div>
+
+            <div class="layer l-play">
+              <svg viewBox="0 0 560 440">
+                <path d="M300 326 V438" stroke="#F7F8F0" stroke-width="2"></path>
+                <path d="M290 320 H310 L300 336 Z" fill="#F7F8F0"></path>
+              </svg>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:center; padding-bottom:20px">
+      <a href="#work" style="display:inline-flex; flex-direction:column; align-items:center; gap:10px; min-height:44px; font-family:'Space Grotesk',sans-serif; font-size:12px; font-weight:500; letter-spacing:0.26em; color:#F7F8F0">
+        <span>SCROLL DOWN</span>
+        <span class="bob"><svg width="16" height="24" viewBox="0 0 16 24" aria-hidden="true"><path d="M8 2 V21 M2 15 L8 22 L14 15" stroke="#F7F8F0" stroke-width="1.5" fill="none"></path></svg></span>
+      </a>
+    </div>
+    <div aria-hidden="true" style="height:14px; background-image:repeating-linear-gradient(90deg, rgba(247,248,240,0.5) 0 1px, transparent 1px 14px)"></div>
+  </header>
+
+  <main>
+
+  <!-- ===== PIECES OF WORKS ===== -->
+  <section id="work" style="background:#F7F8F0; color:#355872; padding:clamp(72px,10vw,128px) clamp(20px,4vw,48px)">
+    <div style="max-width:1280px; margin:0 auto">
+
+      <div class="rise3d" style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:28px; margin-bottom:48px">
+        <div>
+          <h2 style="margin:0; font-family:'Space Grotesk','Noto Sans KR',sans-serif; font-weight:700; font-size:clamp(40px,5vw,64px); line-height:1.05; letter-spacing:-0.03em">Pieces of Works</h2>
+          <p style="margin:16px 0 0; font-size:17px; line-height:1.7">개인 작업, 상업/의뢰 편집까지 지금까지 제작한 작업물들입니다.</p>
+        </div>
+        <div role="group" aria-label="작업 분류" style="display:flex; flex-wrap:wrap; gap:8px">
+          <sc-for list="{{ filters }}" as="f" hint-placeholder-count="4">
+            <button class="chip" type="button" aria-pressed="{{ f.pressed }}" onClick="{{ f.pick }}">{{ f.label }}</button>
+          </sc-for>
+        </div>
+      </div>
+
+      <!-- viewer -->
+      <div class="rise3d" style="display:flex; flex-wrap:wrap; background:#355872; color:#F7F8F0; border-radius:24px; overflow:hidden; margin-bottom:56px">
+        <div style="flex:1.5 1 480px; min-width:0; padding:20px">
+          <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; aspect-ratio:16 / 9; box-sizing:border-box; border-radius:14px; border:1px solid rgba(156,213,255,0.45); background-image:linear-gradient(rgba(156,213,255,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(156,213,255,0.12) 1px, transparent 1px); background-size:32px 32px; text-align:center; padding:16px">
+            <svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="36" fill="#F7F8F0"></circle><path d="M29 22 L51 36 L29 50 Z" fill="#355872"></path></svg>
+            <span style="font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:500; letter-spacing:0.22em; color:#F7F8F0">VIDEO PLACEHOLDER · 16:9</span>
+            <span style="font-size:15px; line-height:1.6; color:#F7F8F0">YouTube · Vimeo 링크를 연결하면 이곳에서 재생됩니다</span>
+          </div>
+        </div>
+        <div aria-live="polite" style="flex:1 1 300px; min-width:0; box-sizing:border-box; padding:20px 40px 32px 24px; display:flex; flex-direction:column; justify-content:center; gap:16px">
+          <div style="display:flex; align-items:center; gap:12px">
+            <span style="display:inline-block; padding:5px 14px; border-radius:999px; background:#9CD5FF; color:#355872; font-size:13px; font-weight:700">{{ selCategory }}</span>
+            <span style="font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:500; letter-spacing:0.16em; color:#9CD5FF">NO. {{ selNum }}</span>
+          </div>
+          <h3 style="margin:0; font-size:clamp(26px,2.6vw,34px); line-height:1.25; letter-spacing:-0.02em">{{ selTitle }}</h3>
+          <p style="margin:0; font-size:16px; line-height:1.85">{{ selDesc }}</p>
+          <dl style="margin:8px 0 0; display:grid; grid-template-columns:72px minmax(0,1fr); gap:12px 16px; font-size:15px">
+            <dt style="font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:500; letter-spacing:0.14em; color:#9CD5FF">ROLE</dt>
+            <dd style="margin:0">맡은 역할 입력</dd>
+            <dt style="font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:500; letter-spacing:0.14em; color:#9CD5FF">TOOLS</dt>
+            <dd style="margin:0">사용한 툴 입력</dd>
+            <dt style="font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:500; letter-spacing:0.14em; color:#9CD5FF">YEAR</dt>
+            <dd style="margin:0">제작 연도 입력</dd>
+          </dl>
+        </div>
+      </div>
+
+      <!-- grid -->
+      <div class="work-grid" style="display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:48px 28px">
+        <sc-for list="{{ works }}" as="w" hint-placeholder-count="6">
+          <button type="button" class="work-card rise3d" aria-pressed="{{ w.pressed }}" onClick="{{ w.pick }}">
+            <span class="thumb" style="display:flex; align-items:center; justify-content:center; aspect-ratio:16 / 9; border-radius:16px; background-color:{{ w.thumbBg }}; background-image:repeating-linear-gradient(135deg, rgba(247,248,240,0.16) 0 2px, transparent 2px 16px)">
+              <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="{{ w.iconBg }}"></circle><path d="M23 18 L39 28 L23 38 Z" fill="{{ w.iconFg }}"></path></svg>
+            </span>
+            <span style="display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-top:18px">
+              <span style="font-size:19px; font-weight:700; letter-spacing:-0.01em">{{ w.title }}</span>
+              <span style="font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:500; letter-spacing:0.12em">{{ w.num }}</span>
+            </span>
+            <span style="display:block; margin-top:4px; font-size:14px">{{ w.categoryLabel }}</span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ABOUT ===== -->
+  <section id="about" style="background:#9CD5FF; color:#355872; padding:clamp(72px,10vw,128px) clamp(20px,4vw,48px)">
+    <div style="max-width:1280px; margin:0 auto; display:flex; flex-wrap:wrap; gap:56px 80px">
+      <div class="rise3d" style="flex:1 1 380px; min-width:0">
+        <h2 style="margin:0 0 40px; font-family:'Space Grotesk','Noto Sans KR',sans-serif; font-weight:700; font-size:clamp(40px,5vw,64px); line-height:1.05; letter-spacing:-0.03em">About</h2>
+        <p style="margin:0; font-size:clamp(22px,2.2vw,28px); line-height:1.6; font-weight:700; letter-spacing:-0.01em">저는 현재 고등학생 신분이지만 영상 편집과 제작을 7년 동안 공부하며 이어오고 있습니다.</p>
+        <p style="margin:28px 0 0; font-size:17px; line-height:1.9">그렇기에 개인 유튜브 채널과 학교 홍보 등의 영상 제작 활동을 통해 영상 편집 실력과 경험치도 충분히 쌓아오고 있습니다.</p>
+        <p style="margin:16px 0 0; font-size:17px; line-height:1.9">형식 불문의 다양한 분야의 영상 편집이 가능하며, 영상의 기획을 기반으로 한 어울리고 보기 좋은 영상을 만듭니다.</p>
+      </div>
+
+      <div style="flex:1 1 420px; min-width:0">
+        <dl class="rise3d" style="margin:0; border-bottom:1px solid #355872">
+          <div style="display:grid; grid-template-columns:128px minmax(0,1fr); gap:16px; padding:22px 0; border-top:1px solid #355872">
+            <dt style="font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:600; letter-spacing:0.14em">BACKGROUND</dt>
+            <dd style="margin:0; font-size:17px; line-height:1.7">영상 편집</dd>
+          </div>
+          <div style="display:grid; grid-template-columns:128px minmax(0,1fr); gap:16px; padding:22px 0; border-top:1px solid #355872">
+            <dt style="font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:600; letter-spacing:0.14em">STRENGTH</dt>
+            <dd style="margin:0; font-size:17px; line-height:1.7">컷편집 + 자막 + BGM + 다양한 효과 적용</dd>
+          </div>
+          <div style="display:grid; grid-template-columns:128px minmax(0,1fr); gap:16px; padding:22px 0; border-top:1px solid #355872">
+            <dt style="font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:600; letter-spacing:0.14em">STYLE</dt>
+            <dd style="margin:0; font-size:17px; line-height:1.7">영상의 기획에 맞는, 클라이언트가 추구하는 편집 방향과 스타일을 추구합니다.</dd>
+          </div>
+        </dl>
+
+        <h3 style="margin:48px 0 20px; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:24px; letter-spacing:-0.01em">Tools</h3>
+        <div style="display:flex; flex-direction:column; gap:12px">
+          <div class="rise3d" style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 24px; background:#F7F8F0; border-radius:16px; padding:20px 24px">
+            <span style="font-size:17px; font-weight:700">Premiere Pro</span>
+            <span style="font-size:15px">컷편집, 자막, 효과 등의 영상 편집</span>
+          </div>
+          <div class="rise3d" style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 24px; background:#F7F8F0; border-radius:16px; padding:20px 24px">
+            <span style="font-size:17px; font-weight:700">Photoshop</span>
+            <span style="font-size:15px">썸네일, 영상 속 소스 편집</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- experience -->
+    <div style="max-width:1280px; margin:clamp(64px,8vw,104px) auto 0">
+      <h3 style="margin:0 0 20px; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:24px; letter-spacing:-0.01em">Experience</h3>
+      <ul style="list-style:none; margin:0; padding:0; border-bottom:1px solid #355872">
+        <li class="rise3d" style="display:flex; flex-wrap:wrap; gap:6px 40px; padding:22px 0; border-top:1px solid #355872">
+          <span style="flex:0 0 210px; font-family:'Space Grotesk',sans-serif; font-size:16px; font-weight:600; letter-spacing:0.04em; line-height:1.7">2021 ~ 2025 / 2026 ~</span>
+          <span style="flex:1 1 320px; min-width:0; font-size:18px; font-weight:700; line-height:1.6">유튜브 채널 '두직이' 운영 및 콘텐츠 제작</span>
+        </li>
+        <li class="rise3d" style="display:flex; flex-wrap:wrap; gap:6px 40px; padding:22px 0; border-top:1px solid #355872">
+          <span style="flex:0 0 210px; font-family:'Space Grotesk',sans-serif; font-size:16px; font-weight:600; letter-spacing:0.04em; line-height:1.7">2026 ~</span>
+          <span style="flex:1 1 320px; min-width:0; font-size:18px; font-weight:700; line-height:1.6">영상 외주 콘텐츠 제작 - 프리랜서</span>
+        </li>
+        <li class="rise3d" style="display:flex; flex-wrap:wrap; gap:6px 40px; padding:22px 0; border-top:1px solid #355872">
+          <span style="flex:0 0 210px; font-family:'Space Grotesk',sans-serif; font-size:16px; font-weight:600; letter-spacing:0.04em; line-height:1.7">2023 ~ 2024</span>
+          <span style="flex:1 1 320px; min-width:0; font-size:18px; font-weight:700; line-height:1.6">천안성정중학교 SNS (유튜브) 홍보 콘텐츠 제작</span>
+        </li>
+        <li class="rise3d" style="display:flex; flex-wrap:wrap; gap:6px 40px; padding:22px 0; border-top:1px solid #355872">
+          <span style="flex:0 0 210px; font-family:'Space Grotesk',sans-serif; font-size:16px; font-weight:600; letter-spacing:0.04em; line-height:1.7">2026 ~</span>
+          <span style="flex:1 1 320px; min-width:0; font-size:18px; font-weight:700; line-height:1.6">
+            <span style="display:block">시립마포청소년센터 청소년 동아리 YNBC</span>
+            <span style="display:block">콘텐츠기획팀 콘텐츠 제작</span>
+          </span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== CONTACT ===== -->
+  <section id="contact" class="contact" style="position:relative; isolation:isolate; overflow:hidden; background-color:#355872; color:#F7F8F0; padding:clamp(80px,11vw,140px) clamp(20px,4vw,48px) 36px">
+    <div class="grid-layer" aria-hidden="true"></div>
+    <div style="max-width:1280px; margin:0 auto">
+      <p style="margin:0 0 28px; display:flex; align-items:center; gap:14px; font-family:'Space Grotesk',sans-serif; font-size:14px; font-weight:500; letter-spacing:0.22em; color:#9CD5FF">
+        <span style="display:block; width:40px; height:1px; background:#9CD5FF"></span>
+        <span>CONTACT</span>
+      </p>
+      <h2 class="rise3d" style="margin:0; font-family:'Space Grotesk','Noto Sans KR',sans-serif; font-weight:700; font-size:clamp(28px,3.8vw,56px); line-height:1.3; letter-spacing:-0.03em">
+        <span style="display:block">작업 문의는 메일로 부탁드립니다.</span>
+        <span style="display:block; color:#9CD5FF">크몽에서도 의뢰 문의가 가능합니다.</span>
+      </h2>
+
+      <div class="rise3d" style="display:flex; flex-wrap:wrap; gap:16px; margin-top:44px">
+        <a class="btn-light" href="mailto:dusic123@naver.com" style="display:inline-flex; align-items:center; gap:14px; min-height:56px; padding:0 30px; box-sizing:border-box; border-radius:999px; background:#F7F8F0; color:#355872; font-size:18px; font-weight:700">
+          <span>dusic123@naver.com</span>
+          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 12 L12 2 M4 2 H12 V10" stroke="currentColor" stroke-width="1.8" fill="none"></path></svg>
+        </a>
+        <a class="btn-outline" href="https://kmong.com/gig/735135" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; gap:14px; min-height:56px; padding:0 30px; box-sizing:border-box; border-radius:999px; border:1.5px solid #F7F8F0; color:#F7F8F0; font-size:18px; font-weight:700">
+          <span>크몽에서 의뢰하기</span>
+          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 12 L12 2 M4 2 H12 V10" stroke="currentColor" stroke-width="1.8" fill="none"></path></svg>
+        </a>
+      </div>
+
+      <footer style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 24px; margin-top:96px; padding-top:24px; border-top:1px solid rgba(156,213,255,0.4); font-size:14px; line-height:1.7; color:#9CD5FF">
+        <span>© 2026 Dusic222. All rights reserved.</span>
+        <span>본 사이트는 포트폴리오 용도로 제작되었습니다.</span>
+      </footer>
+    </div>
+  </section>
+
+  </main>
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":4300}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { filter: 'all', selected: 1 };
+  }
+
+  renderVals() {
+    const WORKS = [
+      { id: 1, title: '작업 제목 01', cat: 'personal' },
+      { id: 2, title: '작업 제목 02', cat: 'commission' },
+      { id: 3, title: '작업 제목 03', cat: 'practice' },
+      { id: 4, title: '작업 제목 04', cat: 'personal' },
+      { id: 5, title: '작업 제목 05', cat: 'commission' },
+      { id: 6, title: '작업 제목 06', cat: 'practice' }
+    ];
+    const CATS = {
+      personal: { label: '개인 작업', bg: '#7AAACE', iconBg: '#355872', iconFg: '#F7F8F0', desc: '작업의 의도와 편집에서 가장 신경 쓴 포인트를 한두 문장으로 적어 주세요.' },
+      commission: { label: '의뢰 작업', bg: '#355872', iconBg: '#F7F8F0', iconFg: '#355872', desc: '의뢰 내용과 맡은 역할, 영상의 길이와 게시 채널을 한두 문장으로 적어 주세요.' },
+      practice: { label: '편집 연습작', bg: '#9CD5FF', iconBg: '#355872', iconFg: '#F7F8F0', desc: '어떤 편집 기법을 연습했는지, 사용한 툴과 목표를 한두 문장으로 적어 주세요.' }
+    };
+    const FILTERS = [
+      { id: 'all', label: '전체' },
+      { id: 'personal', label: '개인 작업' },
+      { id: 'commission', label: '의뢰 작업' },
+      { id: 'practice', label: '편집 연습작' }
+    ];
+
+    const st = this.state || {};
+    const filter = st.filter ?? 'all';
+    const selectedId = st.selected ?? 1;
+    const visible = WORKS.filter((w) => filter === 'all' || w.cat === filter);
+    const sel = visible.find((w) => w.id === selectedId) || visible[0];
+    const selCat = CATS[sel.cat];
+
+    const filters = FILTERS.map((f) => ({
+      label: f.label,
+      pressed: f.id === filter,
+      pick: () => {
+        const first = WORKS.find((w) => f.id === 'all' || w.cat === f.id);
+        this.setState({ filter: f.id, selected: first.id });
+      }
+    }));
+
+    const works = visible.map((w) => {
+      const c = CATS[w.cat];
+      return {
+        title: w.title,
+        num: String(w.id).padStart(2, '0'),
+        categoryLabel: c.label,
+        thumbBg: c.bg,
+        iconBg: c.iconBg,
+        iconFg: c.iconFg,
+        pressed: w.id === sel.id,
+        pick: () => this.setState({ selected: w.id })
+      };
+    });
+
+    return {
+      filters,
+      works,
+      selTitle: sel.title,
+      selNum: String(sel.id).padStart(2, '0'),
+      selCategory: selCat.label,
+      selDesc: selCat.desc
+    };
+  }
+}
+</script>
+</body>
+</html>
