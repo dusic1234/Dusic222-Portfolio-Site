@@ -255,10 +255,12 @@ a{color:inherit;text-decoration:none}
       <!-- viewer -->
       <div class="rise3d" style="display:flex; flex-wrap:wrap; background:#355872; color:#F7F8F0; border-radius:24px; overflow:hidden; margin-bottom:56px">
         <div style="flex:1.5 1 480px; min-width:0; padding:20px">
-          <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; aspect-ratio:16 / 9; box-sizing:border-box; border-radius:14px; border:1px solid rgba(156,213,255,0.45); background-image:linear-gradient(rgba(156,213,255,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(156,213,255,0.12) 1px, transparent 1px); background-size:32px 32px; text-align:center; padding:16px">
-            <svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="36" fill="#F7F8F0"></circle><path d="M29 22 L51 36 L29 50 Z" fill="#355872"></path></svg>
-            <span style="font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:500; letter-spacing:0.22em; color:#F7F8F0">VIDEO PLACEHOLDER · 16:9</span>
-            <span style="font-size:15px; line-height:1.6; color:#F7F8F0">YouTube · Vimeo 링크를 연결하면 이곳에서 재생됩니다</span>
+          <div style="position:relative; overflow:hidden; aspect-ratio:16 / 9; box-sizing:border-box; border-radius:14px; border:1px solid rgba(156,213,255,0.45); background-image:linear-gradient(rgba(156,213,255,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(156,213,255,0.12) 1px, transparent 1px); background-size:32px 32px">
+            <div style="position:absolute; inset:0; display:flex; justify-content:center">
+              <div style="flex:none; height:100%; width:{{ selFrameW }}; aspect-ratio:{{ selRatio }}">
+                <iframe src="{{ selVideo }}" title="{{ selTitle }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin" style="display:block; width:100%; height:100%; border:0"></iframe>
+              </div>
+            </div>
           </div>
         </div>
         <div aria-live="polite" style="flex:1 1 300px; min-width:0; box-sizing:border-box; padding:20px 40px 32px 24px; display:flex; flex-direction:column; justify-content:center; gap:16px">
@@ -268,14 +270,6 @@ a{color:inherit;text-decoration:none}
           </div>
           <h3 style="margin:0; font-size:clamp(26px,2.6vw,34px); line-height:1.25; letter-spacing:-0.02em">{{ selTitle }}</h3>
           <p style="margin:0; font-size:16px; line-height:1.85">{{ selDesc }}</p>
-          <dl style="margin:8px 0 0; display:grid; grid-template-columns:72px minmax(0,1fr); gap:12px 16px; font-size:15px">
-            <dt style="font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:500; letter-spacing:0.14em; color:#9CD5FF">ROLE</dt>
-            <dd style="margin:0">맡은 역할 입력</dd>
-            <dt style="font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:500; letter-spacing:0.14em; color:#9CD5FF">TOOLS</dt>
-            <dd style="margin:0">사용한 툴 입력</dd>
-            <dt style="font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:500; letter-spacing:0.14em; color:#9CD5FF">YEAR</dt>
-            <dd style="margin:0">제작 연도 입력</dd>
-          </dl>
         </div>
       </div>
 
@@ -408,12 +402,15 @@ class Component extends DCLogic {
 
   renderVals() {
     const WORKS = [
-      { id: 1, title: '작업 제목 01', cat: 'personal' },
-      { id: 2, title: '작업 제목 02', cat: 'commission' },
-      { id: 3, title: '작업 제목 03', cat: 'practice' },
-      { id: 4, title: '작업 제목 04', cat: 'personal' },
-      { id: 5, title: '작업 제목 05', cat: 'commission' },
-      { id: 6, title: '작업 제목 06', cat: 'practice' }
+      { id: 1, title: '유머형 숏폼 콘텐츠', cat: 'personal', yt: 'hxUnlvy1N_w', short: true },
+      { id: 2, title: '정보전달형 숏폼 콘텐츠', cat: 'personal', yt: 'ACHDNEyVaDg', short: true },
+      { id: 3, title: '지식정보 및 유머형 인터뷰 콘텐츠', cat: 'personal', yt: '8PpASKppVXc' },
+      { id: 4, title: '지식정보형 영상 콘텐츠 [1]', cat: 'commission', yt: 'JhYd3_AlaUI' },
+      { id: 5, title: '지식정보형 영상 콘텐츠 [2]', cat: 'commission', yt: 'gkuOFMs1i0I' },
+      { id: 6, title: '커머스/홍보형 숏폼 콘텐츠', cat: 'commission', yt: '5f0IgoIG0JE', short: true },
+      { id: 7, title: '브이로그형 영상 콘텐츠 [1]', cat: 'commission', yt: '0VeBNpMoR-0' },
+      { id: 8, title: '브이로그형 영상 콘텐츠 [2]', cat: 'commission', yt: '5wiPkyJqFwk' },
+      { id: 9, title: '지식정보형 영상 콘텐츠 [3]', cat: 'practice', yt: '20h0ZpSJSMc' }
     ];
     const CATS = {
       personal: { label: '개인 작업', bg: '#7AAACE', iconBg: '#355872', iconFg: '#F7F8F0', desc: '작업의 의도와 편집에서 가장 신경 쓴 포인트를 한두 문장으로 적어 주세요.' },
@@ -460,6 +457,9 @@ class Component extends DCLogic {
     return {
       filters,
       works,
+      selVideo: 'https://www.youtube.com/embed/' + sel.yt + '?rel=0',
+      selRatio: sel.short ? '9 / 16' : '16 / 9',
+      selFrameW: sel.short ? 'auto' : '100%',
       selTitle: sel.title,
       selNum: String(sel.id).padStart(2, '0'),
       selCategory: selCat.label,
